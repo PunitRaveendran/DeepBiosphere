@@ -1,0 +1,20 @@
+{
+  "n_samples": 150,
+  "n_asvs_raw": 800,
+  "n_asvs_filtered": 799,
+  "n_asvs_in_network": 799,
+  "n_edges_in_network": 28295,
+  "kmer_size": 4,
+  "sequence_features": 256,
+  "network_features": 6,
+  "environmental_features": 8,
+  "guild_distribution": {
+    "dark_matter": 562,
+    "heterotrophic": 94,
+    "photosynthetic": 62,
+    "nitrogen_fixing": 31,
+    "sulfur_oxidizing": 27,
+    "chemoautotrophic": 23
+  },
+  "dark_matter_fraction": 0.7033792240300375
+}

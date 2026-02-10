@@ -1,0 +1,29 @@
+# DeepBiosphere — Phase 1 Dependencies
+# Install with: pip install -r requirements.txt
+
+# --- Core scientific computing ---
+numpy>=1.24.0           # Array math. Everything is built on this.
+pandas>=2.0.0           # DataFrames for ASV tables and metadata
+scipy>=1.10.0           # Statistical functions (sparse matrices, distance metrics)
+
+# --- Bioinformatics ---
+biopython>=1.81         # Parsing FASTA files (DNA sequences)
+
+# --- Machine learning ---
+scikit-learn>=1.3.0     # PCA, normalization, train/test splits
+torch>=2.0.0            # Neural networks (Phase 2+)
+torch-geometric>=2.3.0  # Graph neural networks (Phase 2+)
+
+# --- Graph construction & analysis ---
+networkx>=3.1           # Building and analyzing co-occurrence networks
+node2vec>=0.4.6         # Learning node embeddings from graph structure
+
+# --- Dimensionality reduction & visualization ---
+umap-learn>=0.5.3       # UMAP: the best way to visualize high-dimensional embeddings
+matplotlib>=3.7.0       # Plotting
+seaborn>=0.12.0         # Statistical visualization
+
+# --- Utilities ---
+tqdm>=4.65.0            # Progress bars (you'll want these for large datasets)
+requests>=2.31.0        # Downloading data programmatically
+h5py>=3.9.0             # Reading HDF5 files (Tara Oceans data format)
