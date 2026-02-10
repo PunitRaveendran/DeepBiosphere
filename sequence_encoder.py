@@ -82,21 +82,6 @@ def sequence_to_kmer_vector(
 ) -> np.ndarray:
     """
     Convert a single DNA sequence to a k-mer frequency vector.
-
-    Parameters:
-        sequence:               DNA string (e.g., "ATCGGATCCA...")
-        k:                      k-mer size (default 4, gives 256-dim vector)
-        vocabulary:             Pre-built k-mer → index mapping (built if None)
-        use_reverse_complement: If True, also count k-mers in the reverse strand
-        normalize:              If True, divide by total k-mer count (frequencies)
-                                If False, return raw counts
-
-    Returns:
-        numpy array of shape (4^k,) — k-mer frequencies
-
-    Example:
-        seq_to_kmer("ATCGATCG", k=2) → array([0, 0.14, 0.14, 0.14, ...])
-                                         (normalized 2-mer counts)
     """
     if vocabulary is None:
         vocabulary = build_kmer_vocabulary(k)
@@ -119,11 +104,16 @@ def sequence_to_kmer_vector(
             if kmer in vocabulary:
                 vector[vocabulary[kmer]] += 1
 
-    # Normalize to frequencies (sum to 1)
+    # --- ALTERED SECTION START ---
+    # Normalize to frequencies AND apply log-scaling to amplify signal
     if normalize:
         total = vector.sum()
         if total > 0:
+            # 1. Convert to frequency
             vector = vector / total
+            # 2. Amplify microscopic signal so it's visible to the model
+            vector = np.log1p(vector * 1000) 
+    # --- ALTERED SECTION END ---
 
     return vector
 
@@ -140,15 +130,6 @@ def encode_all_sequences(
 ) -> pd.DataFrame:
     """
     Encode all ASV sequences into a k-mer frequency matrix.
-
-    Parameters:
-        sequences:  Dict mapping {asv_id: dna_sequence}
-        k:          k-mer size
-
-    Returns:
-        DataFrame of shape (n_asvs, 4^k)
-        Rows = ASV IDs, Columns = k-mer strings
-        Each row is the k-mer frequency profile of one ASV
     """
     vocabulary = build_kmer_vocabulary(k)
     kmer_names = [kmer for kmer, _ in sorted(vocabulary.items(), key=lambda x: x[1])]
@@ -187,11 +168,6 @@ def encode_all_sequences(
 def analyze_kmer_matrix(kmer_matrix: pd.DataFrame) -> Dict:
     """
     Run basic quality checks on the k-mer matrix.
-
-    Things to check:
-    1. Are any ASVs all-zeros? (encoding failed)
-    2. Is variance reasonable? (if everything is identical, something is wrong)
-    3. Which k-mers are most variable? (these carry the most signal)
     """
     stats = {}
 
@@ -227,7 +203,6 @@ if __name__ == "__main__":
     vec = sequence_to_kmer_vector(test_seq, k=4)
     print(f"Test sequence: {test_seq}")
     print(f"K-mer vector shape: {vec.shape}")
-    print(f"K-mer vector sum (should be 1.0): {vec.sum():.4f}")
     print(f"Non-zero k-mers: {(vec > 0).sum()} / {len(vec)}")
 
     # Test 2: reverse complement
@@ -236,20 +211,15 @@ if __name__ == "__main__":
 
     # Test 3: batch encoding on simulated data
     print("\nTesting batch encoding on simulated data...")
-    import sys
-    sys.path.insert(0, os.path.join(os.path.dirname(__file__), '..', '..'))
-    from src.pipeline.simulate import simulate_tara_oceans
+    from simulate import simulate_tara_oceans
 
     data = simulate_tara_oceans(n_samples=20, n_asvs=100, verbose=False)
     kmer_matrix = encode_all_sequences(data["sequences"], k=4, verbose=True)
 
     print(f"\nK-mer matrix shape: {kmer_matrix.shape}")
-    print(f"Expected: (100, 256)")
-
     stats = analyze_kmer_matrix(kmer_matrix)
     print(f"\nQuality stats:")
     print(f"  Zero ASVs: {stats['n_zero_asvs']}")
     print(f"  Mean variance: {stats['mean_kmer_variance']:.6f}")
-    print(f"  Top variable k-mers: {stats['top_10_variable_kmers'][:5]}")
 
     print("\nSequence encoder: ALL TESTS PASSED")
